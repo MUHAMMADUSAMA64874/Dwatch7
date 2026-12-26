@@ -39,7 +39,13 @@ npm install
 npx playwright test
 ```
 
-23 checks: SPA shell, arcade shell, arcade theme, dotfile/CORS handling, every game's start-to-gameplay path.
+The full suite expects the local dashboard server on port 8080. It covers the studio shell, arcade theme, server responses and each game's startup.
+
+To check reconnects without Python, a watch or a running server, use the following command after installing the npm dependencies. The tests use Chrome with a simulated WebSocket and clock.
+
+```bash
+npx playwright test tests/bridge.spec.ts
+```
 
 ## Structure
 

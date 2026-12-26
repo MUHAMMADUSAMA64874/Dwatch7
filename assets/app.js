@@ -220,10 +220,20 @@
     if (!settings.autoconnect && !manual) return;
     if (bridge.ws && bridge.ws.readyState < 2) return;
     clearTimeout(bridge.timer);
+    bridge.timer = null;
     bridge.status = bridge.firstTry ? 'linking' : 'retrying';
     paintBridge();
     let ws;
-    try { ws = new WebSocket(bridgeUrl()); } catch (e) { scheduleBridge(); return; }
+    try {
+      ws = new WebSocket(bridgeUrl());
+    } catch (e) {
+      bridge.ws = null;
+      bridge.status = 'offline';
+      bridge.data.connected = false;
+      paintBridge();
+      scheduleBridge();
+      return;
+    }
     bridge.ws = ws;
     const thisSocket = ws;
 
@@ -242,11 +252,13 @@
       paintBridge();
     };
     ws.onmessage = ev => {
+      if (bridge.ws !== thisSocket) return;
       let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m && typeof m === 'object') handleBridge(m);
     };
     ws.onclose = () => {
       if (bridge.ws !== thisSocket) return;
+      bridge.ws = null;
       bridge.status = 'offline';
       bridge.everFailed = true;
       bridge.data.connected = false;
